@@ -1,0 +1,28 @@
+version: '3.9'
+services:
+  mongo:
+    image: mongo:6
+    ports: ["27018:27017"]
+    volumes: ["mongo-data:/data/db"]
+  redis:
+    image: redis:7
+    command: ["redis-server", "--port", "6380"]
+    ports: ["6380:6380"]
+  backend:
+    build: ./backend
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/merndocs
+      - REDIS_URL=redis://redis:6380
+      - JWT_SECRET=devsecret
+      - CORS_ORIGIN=http://localhost:5174,http://127.0.0.1:5174
+    ports: ["7000:7000"]
+    depends_on: [ mongo, redis ]
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_API=http://localhost:7000/api
+      - VITE_WS=http://localhost:7000
+    ports: ["5174:5174"]
+    depends_on: [ backend ]
+volumes:
+  mongo-data:

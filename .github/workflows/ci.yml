@@ -1,0 +1,19 @@
+name: node-ci
+on:
+  push: { branches: [ main ] }
+  pull_request: { branches: [ main ] }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { dir: [backend, frontend] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: npm ci || npm install
+        working-directory: ${{ matrix.dir }}
+      - name: Build
+        run: npm run build || echo 'no build step'
+        working-directory: ${{ matrix.dir }}

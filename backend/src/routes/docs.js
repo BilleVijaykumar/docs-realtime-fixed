@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
+import { createDoc, myDocs, getDoc, setACL, rollback } from '../controllers/docs.js';
+const r = Router();
+r.use(requireAuth);
+r.get('/', myDocs);
+r.post('/', createDoc);
+r.get('/:id', getDoc);
+r.post('/:id/acl', setACL);
+r.post('/:id/rollback', rollback);
+export default r;
